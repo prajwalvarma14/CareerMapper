@@ -10,6 +10,10 @@ const GROQ_API_KEYS = [
   process.env.GROQ_API_KEY,
 ].filter(Boolean);
 
+if (GROQ_API_KEYS.length === 0) {
+  console.warn('[Career Compass] No GROQ_API_KEY found in environment variables. AI features will not work.');
+}
+
 // Track which key to try first (rotates on failure)
 let currentKeyIndex = 0;
 
@@ -29,6 +33,10 @@ export async function callGroq({
   temperature = 0.7,
   max_tokens = 1500,
 }) {
+  if (GROQ_API_KEYS.length === 0) {
+    throw new Error('No Groq API keys configured. Set GROQ_API_KEY in your environment.');
+  }
+
   const totalKeys = GROQ_API_KEYS.length;
   let lastError = null;
 
@@ -48,6 +56,7 @@ export async function callGroq({
           messages,
           temperature,
           max_tokens,
+          response_format: { type: 'json_object' },
         }),
       });
 
@@ -90,10 +99,24 @@ export async function callGroq({
  * Parse JSON from AI response content (handles markdown code blocks too).
  */
 export function parseJsonResponse(content) {
+  if (!content || typeof content !== 'string') {
+    return { raw: content || '' };
+  }
   try {
-    const jsonMatch = content.match(/\{[\s\S]*\}/);
-    return JSON.parse(jsonMatch ? jsonMatch[0] : content);
-  } catch (e) {
+    // First, try direct parse (most common with json_object mode)
+    return JSON.parse(content);
+  } catch {
+    // Fallback: extract JSON from markdown code blocks or surrounding text
+    try {
+      // Remove markdown code fences if present
+      const cleaned = content.replace(/```(?:json)?\s*/g, '').replace(/```\s*/g, '');
+      const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        return JSON.parse(jsonMatch[0]);
+      }
+    } catch {
+      // Final fallback
+    }
     return { raw: content };
   }
 }

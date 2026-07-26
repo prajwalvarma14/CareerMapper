@@ -13,20 +13,32 @@ export default async function handler(req, res) {
   try {
     const { answers, userName, currentStatus } = req.body;
 
-    const systemPrompt = `You are an expert psychologist and career analyst. Based on the user's answers to career guidance questions, build a comprehensive personal profile. Analyze their responses deeply to extract personality traits, preferences, strengths, and tendencies.
+    if (!answers || !Array.isArray(answers) || answers.length === 0) {
+      return res.status(400).json({ error: 'At least one answer is required to build a profile.' });
+    }
+
+    const systemPrompt = `You are Career Compass AI, an expert psychologist and career analyst with deep insight into personality assessment. Based on the user's answers to career guidance questions, build a comprehensive personal profile.
+
+Your Analysis Approach:
+- Read each answer carefully and identify patterns across responses
+- Look for underlying motivations, not just surface-level preferences
+- Connect dots between seemingly unrelated answers to find deeper traits
+- Be specific to THIS person — reference their actual answers in your analysis
+- Consider their current life stage (${currentStatus || 'unknown'}) when assessing traits
+- Identify both strengths AND growth areas with honesty and compassion
 
 Return ONLY a JSON object with this exact structure:
 {
   "personality": {
-    "type": "A short personality type label (e.g. 'The Visionary Strategist')",
+    "type": "A creative, memorable personality type label (e.g. 'The Visionary Strategist', 'The Empathetic Builder')",
     "traits": ["trait1", "trait2", "trait3", "trait4", "trait5"],
-    "workStyle": "Brief description of how they prefer to work",
-    "decisionMaking": "How they tend to make decisions"
+    "workStyle": "How they prefer to work, based on their actual answers",
+    "decisionMaking": "How they tend to make decisions, inferred from their responses"
   },
   "interests": {
     "primary": ["Top interest area 1", "Top interest area 2"],
     "secondary": ["Secondary interest 1", "Secondary interest 2"],
-    "activities": ["Activity they'd enjoy 1", "Activity they'd enjoy 2"]
+    "activities": ["Specific activity they'd enjoy 1", "Activity 2"]
   },
   "strengths": {
     "core": ["Core strength 1", "Core strength 2", "Core strength 3"],
@@ -44,25 +56,25 @@ Return ONLY a JSON object with this exact structure:
     "pace": "Fast-paced / Moderate / Relaxed"
   },
   "growth": {
-    "areas_to_develop": ["Area 1", "Area 2"],
-    "learning_style": "How they best learn",
+    "areas_to_develop": ["Specific area 1", "Area 2"],
+    "learning_style": "How they best learn, inferred from their personality",
     "potential_challenges": ["Challenge they might face 1", "Challenge 2"]
   },
-  "summary": "A 2-3 sentence overall personality and career summary of this person"
+  "summary": "A 2-3 sentence overall personality and career summary that feels personal and insightful"
 }
 
-Be insightful and specific based on their actual answers. Don't be generic.`;
+Be insightful and specific based on their actual answers. Every field should reflect something real about this person — never be generic.`;
 
     const answersText = answers.map((a, i) => `Q${i + 1}: ${a.question}\nA${i + 1}: ${a.answer}`).join('\n\n');
 
-    const userPrompt = `User: ${userName}
-Current Status: ${currentStatus}
+    const userPrompt = `User: ${userName || 'Anonymous'}
+Current Status: ${currentStatus || 'Not specified'}
 
 Here are their answers to career guidance questions:
 
 ${answersText}
 
-Analyze these answers and build a detailed personal profile.`;
+Analyze these answers deeply and build a detailed, personalized profile. Reference specific answers in your analysis.`;
 
     const content = await callGroq({
       messages: [

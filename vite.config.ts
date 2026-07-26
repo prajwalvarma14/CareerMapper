@@ -1,8 +1,20 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import fs from 'fs';
 import path from 'path';
+
+// Load env vars so the local API plugin can read them
+const env = loadEnv('development', process.cwd(), '');
+// Expose all needed env vars to the serverless API functions
+const envKeys = [
+  'GROQ_API_KEY',
+  'VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY',
+  'VITE_JOBMARKET_SUPABASE_URL', 'VITE_JOBMARKET_SUPABASE_ANON_KEY',
+];
+for (const key of envKeys) {
+  if (env[key]) process.env[key] = env[key];
+}
 
 // Custom Vite plugin to handle Vercel-like API routes locally
 const vercelApiPlugin = () => ({
@@ -68,11 +80,17 @@ export default defineConfig(async () => {
   } catch {}
   return { 
     plugins,
+    resolve: {
+      alias: {
+        '@': path.resolve(__dirname, './src'),
+      },
+    },
     build: {
       rollupOptions: {
         input: {
           main: path.resolve(__dirname, 'index.html'),
-          app: path.resolve(__dirname, 'app.html')
+          app: path.resolve(__dirname, 'app.html'),
+          companies: path.resolve(__dirname, 'companies.html')
         }
       }
     }

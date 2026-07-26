@@ -49,6 +49,7 @@ export default async function handler(req, res) {
 
     if (req.method === 'PUT') {
       const { id, answers, mind_map_data, current_status } = req.body;
+      if (!id) return res.status(400).json({ error: 'Missing session id for update' });
       const updateData = {};
       if (answers !== undefined) updateData.answers = answers;
       if (mind_map_data !== undefined) updateData.mind_map_data = mind_map_data;

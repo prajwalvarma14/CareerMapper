@@ -912,7 +912,7 @@
       <p class="nav-card-desc">Not sure what you want? Browse career paths matched to your personality and current skills.</p>
       <div class="nav-card-arrow">→</div>
     </a>
-    <a href="#" class="nav-card" style="transition-delay:.1s">
+    <a href="companies.html" class="nav-card" style="transition-delay:.1s">
       <div class="nav-card-icon">🏢</div>
       <div class="nav-card-title">Find Companies</div>
       <p class="nav-card-desc">See which companies are hiring for your profile right now, with live match scores.</p>
@@ -1148,8 +1148,11 @@ let authEmail = '';
 let resendTimer = 0;
 let resendInterval = null;
 
+let currentSession = null;
+
 /* Check if already logged in */
 sb.auth.getSession().then(({ data: { session } }) => {
+  currentSession = session;
   if (session) {
     const authDiv = document.querySelector('.nav-auth');
     authDiv.innerHTML = `
@@ -1159,6 +1162,36 @@ sb.auth.getSession().then(({ data: { session } }) => {
       <a href="#navigate" class="btn-signup" style="text-decoration:none">Get Started →</a>
       <button class="btn-signin" onclick="handleSignOut()">Sign Out</button>
     `;
+  } else {
+    // If not logged in, check if redirected with query param
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('auth_required') === 'true') {
+      openAuthModal('signin');
+      showMsg('auth-msg', 'Please sign in or sign up to access this feature.', 'error');
+      // Clean query string
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }
+});
+
+// Listen to auth changes
+sb.auth.onAuthStateChange((_event, session) => {
+  currentSession = session;
+});
+
+// Intercept clicks on links requiring auth
+document.addEventListener('click', (e) => {
+  const anchor = e.target.closest('a');
+  if (!anchor) return;
+
+  const href = anchor.getAttribute('href');
+  
+  if (href === 'app.html' || href === 'companies.html' || (href === '#' && anchor.classList.contains('nav-card'))) {
+    if (!currentSession) {
+      e.preventDefault();
+      openAuthModal('signin');
+      showMsg('auth-msg', 'Please sign in or sign up to access this feature.', 'error');
+    }
   }
 });
 

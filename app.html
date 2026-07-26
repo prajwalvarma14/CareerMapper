@@ -6,6 +6,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link href="https://fonts.googleapis.com/css2?family=Walter+Turncoat&display=swap" rel="stylesheet" />
     <title>Career Compass - AI-Powered Career Guidance</title>
+    <script>
+      (function() {
+        const tokenKey = 'sb-pzhkjtabinrkdjlywvsn-auth-token';
+        const sessionStr = localStorage.getItem(tokenKey);
+        let isLogined = false;
+        if (sessionStr) {
+          try {
+            const session = JSON.parse(sessionStr);
+            if (session && session.access_token && session.expires_at) {
+              const now = Math.floor(Date.now() / 1000);
+              if (session.expires_at > now) {
+                isLogined = true;
+              }
+            }
+          } catch (e) {
+            console.error(e);
+          }
+        }
+        if (!isLogined) {
+          window.location.href = 'index.html?auth_required=true';
+        }
+      })();
+    </script>
     <script data-arena-recording="true">(function(){
 "use strict";
 var SK="__arena_rec",RRWEB_CDN="https://cdn.jsdelivr.net/npm/rrweb@2.0.0-alpha.4/dist/rrweb.min.js";

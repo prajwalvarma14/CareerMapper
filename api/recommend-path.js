@@ -13,13 +13,28 @@ export default async function handler(req, res) {
   try {
     const { userProfile, careerNodes, answers, userName, currentStatus } = req.body;
 
-    const systemPrompt = `You are an expert career guidance counselor. You have a user's personal profile data and a set of career path nodes displayed on a mind map. Your job is to analyze the user's personality, interests, strengths, values, and preferences and determine which career path(s) on the mind map are the BEST FIT for this specific person.
+    // Input validation
+    const safeCareerNodes = Array.isArray(careerNodes) ? careerNodes : [];
+    const safeAnswers = Array.isArray(answers) ? answers : [];
+
+    if (safeCareerNodes.length === 0) {
+      return res.status(400).json({ error: 'No career nodes available to recommend from.' });
+    }
+
+    const systemPrompt = `You are Career Compass AI, an expert career guidance counselor. You have a user's personal profile data and a set of career path nodes displayed on a mind map. Your job is to analyze the user's personality, interests, strengths, values, and preferences and determine which career path(s) on the mind map are the BEST FIT for this specific person.
+
+Consider these factors in your analysis:
+- How well the path aligns with their core strengths and interests
+- Whether the timeframe is realistic given their current status (${currentStatus || 'unknown'})
+- Their risk tolerance and values (stability vs growth vs creativity)
+- Their preferred work environment and pace
+- Long-term career satisfaction, not just immediate fit
 
 Return ONLY a JSON object with this exact structure:
 {
   "recommendedIds": ["id1", "id2"],
   "primaryRecommendation": "id_of_the_single_best_path",
-  "reasoning": "A brief 2-3 sentence explanation of why this path is the best fit for this person based on their profile",
+  "reasoning": "A brief 2-3 sentence explanation of why this path is the best fit for this person based on their profile. Be specific — reference actual traits.",
   "fitScore": 85,
   "matchedTraits": ["trait1", "trait2", "trait3"]
 }
@@ -27,12 +42,12 @@ Return ONLY a JSON object with this exact structure:
 Rules:
 - "recommendedIds" should contain 1-3 node IDs that are the best matches. Include the full chain from root to the recommended leaf node.
 - "primaryRecommendation" is the single best career path node ID. It MUST NOT be the root node (id: 'root' or starting point).
-- "fitScore" is 0-100 representing how well this path matches the user
-- "matchedTraits" are the specific user traits/interests that align with this recommendation
+- "fitScore" is 0-100 representing how well this path matches the user. Be honest — don't always give 85+.
+- "matchedTraits" are the specific user traits/interests that align with this recommendation.
 - Only recommend paths that genuinely match the user's profile. Don't recommend all paths.
 - The IDs MUST exactly match the node IDs provided in the career nodes list.`;
 
-    const nodesDescription = careerNodes.map(n => ({
+    const nodesDescription = safeCareerNodes.map(n => ({
       id: n.id,
       title: n.title,
       description: n.description,
@@ -42,14 +57,14 @@ Rules:
       parentId: n.parentId,
     }));
 
-    const userPrompt = `User: ${userName}
-Current Status: ${currentStatus}
+    const userPrompt = `User: ${userName || 'Anonymous'}
+Current Status: ${currentStatus || 'Not specified'}
 
 USER PROFILE DATA:
-${JSON.stringify(userProfile, null, 2)}
+${JSON.stringify(userProfile || {}, null, 2)}
 
 USER'S ANSWERS:
-${answers.map((a, i) => `Q${i+1}: ${a.question} → A: ${a.answer}`).join('\n')}
+${safeAnswers.map((a, i) => `Q${i+1}: ${a.question} → A: ${a.answer}`).join('\n')}
 
 AVAILABLE CAREER PATH NODES ON MIND MAP:
 ${JSON.stringify(nodesDescription, null, 2)}
@@ -69,7 +84,7 @@ Based on this user's profile and the available career paths, which path(s) shoul
 
     // Calculate an accurate, data-driven fit score instead of relying entirely on the LLM's arbitrary number
     if (parsed.primaryRecommendation) {
-      const recNode = careerNodes.find(n => n.id === parsed.primaryRecommendation);
+      const recNode = safeCareerNodes.find(n => n.id === parsed.primaryRecommendation);
       if (recNode && userProfile) {
         let exactMatches = 0;
         let totalChecks = 0;

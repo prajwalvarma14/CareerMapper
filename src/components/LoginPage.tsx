@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, Lock, Loader2, ArrowRight, Sparkles, Shield, UserPlus, LogIn, Home, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../lib/AuthContext';
@@ -12,6 +12,15 @@ const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+
+  const loginParticles = useMemo(() => 
+    Array.from({ length: 12 }, (_, i) => ({
+      id: i,
+      x: 10 + Math.random() * 80,
+      y: 10 + Math.random() * 80,
+      duration: 3 + Math.random() * 4,
+      delay: Math.random() * 2,
+    })), []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,19 +104,16 @@ const LoginPage = () => {
       </div>
 
       {/* Floating particles */}
-      {[...Array(12)].map((_, i) => (
+      {loginParticles.map((p) => (
         <motion.div
-          key={i}
+          key={p.id}
           className="absolute w-1 h-1 rounded-full bg-indigo-400/30"
-          style={{
-            left: `${10 + Math.random() * 80}%`,
-            top: `${10 + Math.random() * 80}%`,
-          }}
+          style={{ left: `${p.x}%`, top: `${p.y}%` }}
           animate={{ y: [0, -30, 0], opacity: [0.2, 0.8, 0.2] }}
           transition={{
             repeat: Infinity,
-            duration: 3 + Math.random() * 4,
-            delay: Math.random() * 2,
+            duration: p.duration,
+            delay: p.delay,
             ease: 'easeInOut',
           }}
         />
@@ -267,6 +273,7 @@ const LoginPage = () => {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
                       className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--color-muted)] hover:text-[var(--color-foreground)] transition-colors"
                     >
                       {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}

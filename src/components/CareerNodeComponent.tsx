@@ -153,9 +153,9 @@ const CareerNodeComponent = memo(({ data }: CareerNodeProps) => {
         {/* Skills */}
         {data.skills && data.skills.length > 0 && (
           <div className="flex flex-wrap gap-1 mb-3">
-            {data.skills.slice(0, 3).map((skill, index) => (
+            {data.skills.slice(0, 3).map((skill) => (
               <span
-                key={index}
+                key={skill}
                 className={`px-2 py-0.5 rounded-full text-xs ${
                   isHighlighted
                     ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300/80 border border-emerald-500/20'
@@ -196,6 +196,7 @@ const CareerNodeComponent = memo(({ data }: CareerNodeProps) => {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={data.onEdit}
+            aria-label="Edit career path"
             className="py-2 px-3 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-medium flex items-center justify-center transition-colors"
           >
             <Edit3 className="w-3 h-3" />
@@ -204,6 +205,7 @@ const CareerNodeComponent = memo(({ data }: CareerNodeProps) => {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={data.onAsk}
+            aria-label="Ask about this career path"
             className="py-2 px-3 rounded-lg bg-pink-500/20 hover:bg-pink-500/30 text-pink-300 text-xs font-medium flex items-center justify-center transition-colors"
           >
             <MessageCircleQuestion className="w-3 h-3" />

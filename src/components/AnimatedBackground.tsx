@@ -2,21 +2,22 @@ import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 
 const AnimatedBackground = () => {
-  const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number; size: number; duration: number }>>([]);
+  const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number; size: number; duration: number; delay: number }>>([]); 
 
   useEffect(() => {
-    const newParticles = Array.from({ length: 50 }, (_, i) => ({
+    const newParticles = Array.from({ length: 30 }, (_, i) => ({
       id: i,
       x: Math.random() * 100,
       y: Math.random() * 100,
       size: Math.random() * 4 + 1,
       duration: Math.random() * 20 + 10,
+      delay: Math.random() * 5,
     }));
     setParticles(newParticles);
   }, []);
 
   return (
-    <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div className="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
       {/* Gradient Orbs */}
       <motion.div
         className="absolute w-[600px] h-[600px] rounded-full"
@@ -95,7 +96,7 @@ const AnimatedBackground = () => {
             duration: particle.duration,
             repeat: Infinity,
             ease: 'easeInOut',
-            delay: Math.random() * 5,
+            delay: particle.delay,
           }}
         />
       ))}

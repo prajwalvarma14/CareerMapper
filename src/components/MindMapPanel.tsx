@@ -256,6 +256,7 @@ const MindMapPanel = ({
                 </div>
                 <button
                   onClick={() => setShowRecommendation(false)}
+                  aria-label="Close AI recommendation"
                   className="w-6 h-6 rounded-lg bg-[var(--color-panel)] hover:bg-[var(--color-panel-border)] flex items-center justify-center text-[var(--color-muted)] hover:text-[var(--color-foreground)] border border-[var(--color-panel-border)] transition-colors"
                 >
                   ×
