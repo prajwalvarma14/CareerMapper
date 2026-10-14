@@ -2,10 +2,10 @@ import { callGroq, parseJsonResponse } from './_groq.js';
 import { createClient } from '@supabase/supabase-js';
 
 // Nexora's own Supabase (job_markets table lives here)
-const jobMarketSupabase = createClient(
-  process.env.VITE_JOBMARKET_SUPABASE_URL,
-  process.env.VITE_JOBMARKET_SUPABASE_ANON_KEY
-);
+const jobMarketSupabaseUrl = process.env.VITE_JOBMARKET_SUPABASE_URL || 'https://gnnitedcasxvuxkzjhmn.supabase.co';
+const jobMarketSupabaseKey = process.env.VITE_JOBMARKET_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdubml0ZWRjYXN4dnV4a3pqaG1uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxOTA3NzAsImV4cCI6MjA5NDc2Njc3MH0.TZImjIYnJlVg_2mwdqCWtdNdqzmHiSWs5sPpUcm0Ol8';
+
+const jobMarketSupabase = createClient(jobMarketSupabaseUrl, jobMarketSupabaseKey);
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -18,7 +18,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { session_data } = req.body;
+    const { session_data } = req.body || {};
 
     if (!session_data) {
       return res.status(400).json({ error: 'session_data is required. Please select a Career Mapper session first.' });
@@ -120,6 +120,6 @@ Match the best jobs for this user.`;
     return res.status(200).json(parsed);
   } catch (err) {
     console.error('Job suggestions error:', err);
-    res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: err.message || 'An error occurred while generating suggestions' });
   }
 }

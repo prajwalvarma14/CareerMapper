@@ -8,6 +8,7 @@
 
 const GROQ_API_KEYS = [
   process.env.GROQ_API_KEY,
+  process.env.VITE_GROQ_API_KEY,
 ].filter(Boolean);
 
 if (GROQ_API_KEYS.length === 0) {
